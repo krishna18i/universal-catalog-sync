@@ -3,7 +3,7 @@ import { extractDocumentText, MAX_DOCUMENT_BYTES, MAX_PDF_PAGES } from "./docume
 import "./App.css";
 
 const API_URL = (
-  import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:5000" : "/api")
+  import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:5000" : "")
 ).replace(/\/+$/, "");
 const MAX_CATALOG_BYTES = 5 * 1024 * 1024;
 const MAX_API_REQUEST_BYTES = 4 * 1024 * 1024;

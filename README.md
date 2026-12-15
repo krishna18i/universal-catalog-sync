@@ -91,7 +91,7 @@ runtime dependencies. On Render, use the React frontend, which performs OCR in
 the browser and sends extracted text to `/extract-catalog-text`; direct image
 or scanned-PDF uploads to `/extract-catalog` are not supported there.
 
-### Deploy the API to Render
+### Alternative: deploy the API to Render
 
 Create a Render Web Service from this repository with:
 
@@ -105,32 +105,45 @@ Render Free services sleep after 15 minutes without traffic and can take about
 a minute to wake. They are suitable for testing, not production. Do not store
 uploaded files on Render's filesystem; the React client processes them locally.
 
-### Deploy the React app and Flask API together on Vercel
+### Deploy the full app on Vercel without Services beta
 
-The repository includes a Vercel Services configuration that deploys the
-React/Vite frontend and Flask API as two services under one Vercel project and
-domain. Vercel Services are currently in beta.
+The public React upload app and Flask API can both run on Vercel as two
+standard Vercel projects linked to this repository. This does not require
+Vercel Services.
 
-1. Import the repository into Vercel and set the project's Root Directory to
-   the repository root (`.`), not `frontend`.
-2. Add `GROQ_API_KEY` in the Vercel project's Environment Variables for the
-   Production environment (and Preview if you want to test preview deploys).
-3. Remove or leave `VITE_API_URL` unset. The frontend defaults to the same
-   domain's `/api` route, which Vercel routes to Flask.
-4. Deploy. Verify the backend at `https://<your-domain>/api/health`, then use
-   the homepage to upload a sample document.
+**Flask API project**
 
-The deployment uses `vercel.json` to route `/api/*` to Flask and other paths to
-the React frontend. The Vercel Python service reads its runtime dependencies
-from `pyproject.toml`; keep them aligned with `requirements.txt` for Render.
-The existing Streamlit dashboard is a separate legacy UI and is not included
-in this two-service deployment; the React app provides the public upload,
-review, pricing, and export workflow.
+1. Import the repository into Vercel as a project and set Root Directory to
+   the repository root (`.`).
+2. Leave framework and build/install commands on automatic detection. The root
+   `pyproject.toml` selects `api:app` and declares runtime dependencies;
+   `requirements.txt` is also at this same root.
+3. Add `GROQ_API_KEY` and `FRONTEND_ORIGINS` to the API project's Environment
+   Variables. Set `FRONTEND_ORIGINS` to the exact production URL of the React
+   project, with no trailing slash. Add preview origins too if needed.
+4. Deploy and confirm `https://<api-project>.vercel.app/health` returns
+   `{"status":"ok"}`. This is the API service, not the user-facing UI.
+
+**React frontend project**
+
+1. Create a second Vercel project from the same Git repository and set its
+   Root Directory to `frontend`.
+2. Use Vite's detected build settings (`npm run build`, output `dist`).
+3. Set `VITE_API_URL` to the API project's origin, for example
+   `https://<api-project>.vercel.app`, with no trailing slash.
+4. Deploy and open the frontend project's URL. The browser does OCR locally
+   and sends extracted text to the API project.
+
+If you want a custom domain, assign it to the frontend project and use the API
+project's Vercel URL or a separate API subdomain for `VITE_API_URL` and
+`FRONTEND_ORIGINS`. A failed deployment leaves the last successful deployment
+active.
 
 Vercel Functions accept request bodies up to 4.5 MB by default. The frontend
 therefore rejects combined extracted text and catalog requests over 4 MB to
 leave room below the platform limit. Documents themselves are OCRed in the
-browser and are not uploaded to the function.
+browser and are not uploaded to the function. The older Streamlit dashboard
+is a separate legacy UI and is not included in this deployment.
 
 ### Alternative: React on Vercel, API on Render
 
