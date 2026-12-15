@@ -104,6 +104,29 @@ def test_health_endpoint_is_ready_for_render_checks():
     assert response.get_json() == {"status": "ok"}
 
 
+def test_vercel_api_health_route_is_available():
+    response = api.app.test_client().get("/api/health")
+
+    assert response.status_code == 200
+    assert response.get_json() == {"status": "ok"}
+
+
+def test_vercel_api_text_route_uses_the_same_extraction_pipeline(monkeypatch):
+    monkeypatch.setattr(
+        api,
+        "extract_catalog_from_text",
+        lambda _text: '{"products": [{"item_name": "Milk", "vendor_price": 50}]}',
+    )
+
+    response = api.app.test_client().post(
+        "/api/extract-catalog-text",
+        json={"text": "Milk 50"},
+    )
+
+    assert response.status_code == 200
+    assert response.get_json()["products"][0]["item_name"] == "Milk"
+
+
 def test_local_frontend_origins_are_allowed_by_cors():
     client = api.app.test_client()
     for origin in ("http://localhost:5173", "http://127.0.0.1:5173"):

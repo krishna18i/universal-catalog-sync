@@ -3,9 +3,10 @@ import { extractDocumentText, MAX_DOCUMENT_BYTES, MAX_PDF_PAGES } from "./docume
 import "./App.css";
 
 const API_URL = (
-  import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:5000" : "")
+  import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:5000" : "/api")
 ).replace(/\/+$/, "");
 const MAX_CATALOG_BYTES = 5 * 1024 * 1024;
+const MAX_API_REQUEST_BYTES = 4 * 1024 * 1024;
 const NUMBER_FORMATTER = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 });
 const CURRENCY_FORMATTER = new Intl.NumberFormat("en-IN", {
   style: "currency",
@@ -187,16 +188,22 @@ function App() {
       if (!text.trim()) throw new Error("No readable text was found in the document.");
 
       const masterCatalogCsv = catalogFile ? await catalogFile.text() : "";
+      const requestBody = JSON.stringify({
+        text,
+        master_catalog_csv: masterCatalogCsv,
+        vendor_discount_pct: discount,
+        target_margin_pct: targetMargin,
+      });
+      if (new TextEncoder().encode(requestBody).byteLength > MAX_API_REQUEST_BYTES) {
+        throw new Error(
+          "The document text and master catalog exceed the 4 MB API request limit. Choose a smaller CSV.",
+        );
+      }
       setStatus("Extracting, matching, and pricing products…");
       const response = await fetch(`${API_URL}/extract-catalog-text`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          text,
-          master_catalog_csv: masterCatalogCsv,
-          vendor_discount_pct: discount,
-          target_margin_pct: targetMargin,
-        }),
+        body: requestBody,
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) {
@@ -288,7 +295,7 @@ function App() {
             accept=".csv,text/csv"
             onChange={(event) => setCatalogFile(event.target.files?.[0] || null)}
           />
-          <small>Requires a product Name or SKU column. Maximum 5 MB.</small>
+          <small>Requires a product Name or SKU column. Maximum 5 MB; API request is capped at 4 MB.</small>
         </label>
 
         <div className="pricing-controls">

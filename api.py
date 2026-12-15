@@ -145,11 +145,13 @@ def handle_rate_limit_exceeded(_error):
 
 
 @app.get("/health")
+@app.get("/api/health")
 def health_check():
     return jsonify({"status": "ok"})
 
 
 @app.route('/extract-catalog', methods=['POST'])
+@app.route('/api/extract-catalog', methods=['POST'])
 @limiter.limit("10 per hour")
 def extract_catalog():
     if 'file' not in request.files:
@@ -178,6 +180,7 @@ def extract_catalog():
 
 
 @app.route('/extract-catalog-text', methods=['POST'])
+@app.route('/api/extract-catalog-text', methods=['POST'])
 @limiter.limit("10 per hour")
 def extract_catalog_from_browser_text():
     payload = request.get_json(silent=True)

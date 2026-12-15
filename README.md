@@ -105,12 +105,44 @@ Render Free services sleep after 15 minutes without traffic and can take about
 a minute to wake. They are suitable for testing, not production. Do not store
 uploaded files on Render's filesystem; the React client processes them locally.
 
-### Deploy the React frontend to Vercel
+### Deploy the React app and Flask API together on Vercel
 
-Set the Vercel project's Root Directory to `frontend`. Vercel detects Vite;
+The repository includes a Vercel Services configuration that deploys the
+React/Vite frontend and Flask API as two services under one Vercel project and
+domain. Vercel Services are currently in beta.
+
+1. Import the repository into Vercel and set the project's Root Directory to
+   the repository root (`.`), not `frontend`.
+2. Add `GROQ_API_KEY` in the Vercel project's Environment Variables for the
+   Production environment (and Preview if you want to test preview deploys).
+3. Remove or leave `VITE_API_URL` unset. The frontend defaults to the same
+   domain's `/api` route, which Vercel routes to Flask.
+4. Deploy. Verify the backend at `https://<your-domain>/api/health`, then use
+   the homepage to upload a sample document.
+
+The deployment uses `vercel.json` to route `/api/*` to Flask and other paths to
+the React frontend. The Vercel Python service reads its runtime dependencies
+from `pyproject.toml`; keep them aligned with `requirements.txt` for Render.
+The existing Streamlit dashboard is a separate legacy UI and is not included
+in this two-service deployment; the React app provides the public upload,
+review, pricing, and export workflow.
+
+Vercel Functions accept request bodies up to 4.5 MB by default. The frontend
+therefore rejects combined extracted text and catalog requests over 4 MB to
+leave room below the platform limit. Documents themselves are OCRed in the
+browser and are not uploaded to the function.
+
+### Alternative: React on Vercel, API on Render
+
+If you prefer separate Vercel and Render deployments, set the Vercel project's
+Root Directory to `frontend`. Vercel detects Vite;
 the build command is `npm run build` and the output directory is `dist`. Set
 `VITE_API_URL` to the Render service origin, such as
 `https://your-api.onrender.com`.
+
+The root-level Flask API also declares its runtime dependencies in
+`pyproject.toml` for Vercel's Python runtime; keep that list aligned with
+`requirements.txt`, which is used by Render.
 
 The browser accepts PDF/image files up to 25 MB and PDFs up to 30 pages. PDF.js
 extracts selectable text and Tesseract.js OCRs scanned pages/photos in the
@@ -119,12 +151,13 @@ Render's `/extract-catalog-text` endpoint, so Vercel's function upload limit
 does not apply. Text is capped at 50,000 characters and the CSV at 5 MB.
 
 The public extraction endpoint uses your Groq API key and can incur usage. The
-beta API limits each IP to 10 extraction requests per hour; its in-memory
-counters reset when the service restarts. This is a basic beta safeguard, not
-production-grade abuse prevention. Use a persistent rate-limit store through
-`RATELIMIT_STORAGE_URI` (install Flask-Limiter's Redis extra when using Redis)
-and add a CAPTCHA or user authentication before broadly sharing the public URL.
-CORS is not authentication.
+beta API attempts to limit each IP to 10 extraction requests per hour using
+in-memory counters. On serverless platforms these counters are not shared
+reliably across function instances, so this is not production-grade abuse
+prevention. Use a persistent rate-limit store through `RATELIMIT_STORAGE_URI`
+(install Flask-Limiter's Redis extra when using Redis) and add a CAPTCHA or
+user authentication before broadly sharing the public URL. CORS is not
+authentication.
 
 
 
