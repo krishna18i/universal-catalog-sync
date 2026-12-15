@@ -6,12 +6,19 @@ from functools import lru_cache
 from dotenv import find_dotenv, load_dotenv
 from groq import (
     APIConnectionError,
+    APIStatusError,
     APITimeoutError,
     Groq,
     NotFoundError,
     RateLimitError,
 )
-from tenacity import retry, retry_if_exception_type, stop_after_attempt, wait_fixed
+from tenacity import (
+    retry,
+    retry_if_exception,
+    retry_if_exception_type,
+    stop_after_attempt,
+    wait_fixed,
+)
 
 from parser import parse_and_validate_json
 
@@ -44,6 +51,33 @@ Do not include commentary or fields other than those product fields.
 
 class EmptyLLMResponseError(RuntimeError):
     """Raised when the model returns no usable response text."""
+
+
+class CatalogExtractionError(RuntimeError):
+    """Raised when a chunk fails after earlier chunks have completed."""
+
+    def __init__(
+        self,
+        chunk_index: int,
+        total_chunks: int,
+        completed_chunks: int,
+        partial_products: list[dict],
+        cause: Exception,
+    ) -> None:
+        self.chunk_index = chunk_index
+        self.total_chunks = total_chunks
+        self.completed_chunks = completed_chunks
+        self.partial_products = partial_products
+        super().__init__(
+            f"Catalog extraction failed on chunk {chunk_index} of {total_chunks} "
+            f"after {completed_chunks} completed; {len(partial_products)} "
+            f"products were extracted. No complete catalog was produced. "
+            f"Cause: {cause}"
+        )
+
+
+def _is_retryable_server_error(error: BaseException) -> bool:
+    return isinstance(error, APIStatusError) and error.status_code >= 500
 
 
 def split_text_into_chunks(raw_text: str, max_words: int = MAX_CHUNK_WORDS) -> list[str]:
@@ -103,15 +137,18 @@ def _select_fallback_model(client: Groq, unavailable_models: set[str]) -> str:
 
 
 @retry(
-    retry=retry_if_exception_type(
-        (
-            APIConnectionError,
-            APITimeoutError,
-            RateLimitError,
-            ConnectionError,
-            TimeoutError,
-            EmptyLLMResponseError,
+    retry=(
+        retry_if_exception_type(
+            (
+                APIConnectionError,
+                APITimeoutError,
+                RateLimitError,
+                ConnectionError,
+                TimeoutError,
+                EmptyLLMResponseError,
+            )
         )
+        | retry_if_exception(_is_retryable_server_error)
     ),
     wait=wait_fixed(2),
     stop=stop_after_attempt(3),
@@ -147,28 +184,39 @@ def extract_catalog_from_text(raw_text: str, model: str | None = None) -> str:
         raise ValueError("GROQ_API_KEY not found in .env or environment")
 
     selected_model = model or os.getenv("GROQ_MODEL", DEFAULT_MODEL)
-    products = []
-    for chunk in chunks:
-        tried_models: set[str] = set()
-        chunk_model = selected_model
-        while True:
-            try:
-                chunk_output = _extract_chunk(chunk, chunk_model, raw_key.strip())
-                break
-            except NotFoundError:
-                tried_models.add(chunk_model)
-                fallback_model = _select_fallback_model(
-                    _get_client(raw_key.strip()),
-                    tried_models,
-                )
-                logger.warning(
-                    "Groq model %s was unavailable; retrying chunk with %s",
-                    chunk_model,
-                    fallback_model,
-                )
-                chunk_model = fallback_model
+    products: list[dict] = []
+    for chunk_index, chunk in enumerate(chunks, start=1):
+        try:
+            tried_models: set[str] = set()
+            chunk_model = selected_model
+            while True:
+                try:
+                    chunk_output = _extract_chunk(chunk, chunk_model, raw_key.strip())
+                    break
+                except NotFoundError:
+                    tried_models.add(chunk_model)
+                    fallback_model = _select_fallback_model(
+                        _get_client(raw_key.strip()),
+                        tried_models,
+                    )
+                    logger.warning(
+                        "Groq model %s was unavailable; retrying chunk with %s",
+                        chunk_model,
+                        fallback_model,
+                    )
+                    chunk_model = fallback_model
+
+            chunk_products = parse_and_validate_json(chunk_output)["products"]
+        except Exception as error:
+            raise CatalogExtractionError(
+                chunk_index=chunk_index,
+                total_chunks=len(chunks),
+                completed_chunks=chunk_index - 1,
+                partial_products=products,
+                cause=error,
+            ) from error
 
         selected_model = chunk_model
-        products.extend(parse_and_validate_json(chunk_output)["products"])
+        products.extend(chunk_products)
 
     return json.dumps({"products": products}, ensure_ascii=False)

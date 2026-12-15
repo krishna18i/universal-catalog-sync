@@ -1,0 +1,39 @@
+:root {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  color: #172334;
+  background: #f5f8ff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  position: relative;
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background:
+    radial-gradient(ellipse at 10% 12%, rgb(106 153 255 / 14%), transparent 34rem),
+    radial-gradient(ellipse at 92% 38%, rgb(73 129 237 / 10%), transparent 30rem),
+    #f5f8ff;
+}
+
+body::before {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 72% 4%, rgb(120 167 255 / 10%), transparent 36rem),
+    radial-gradient(ellipse at 20% 75%, rgb(158 192 255 / 9%), transparent 32rem);
+  content: "";
+  pointer-events: none;
+}
+
+button,
+input {
+  font-family: inherit;
+}

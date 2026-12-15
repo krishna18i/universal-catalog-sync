@@ -68,3 +68,32 @@ def test_photo_without_detected_text_has_actionable_error(monkeypatch):
 def test_extractor_rejects_unsupported_image_file():
     with pytest.raises(ValueError, match="Unsupported file format"):
         extractor.extract_text_from_file("vendor_menu.gif")
+
+
+def test_short_native_pdf_text_survives_ocr_failure(monkeypatch):
+    import pdfplumber
+
+    class Page:
+        def extract_text(self):
+            return "Methi Mathri Rs400/kg 3 kg"
+
+        def to_image(self, resolution):
+            assert resolution == 300
+            return type("PageImage", (), {"original": object()})()
+
+    class Pdf:
+        pages = [Page()]
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_args):
+            return False
+
+    def fail_ocr(_image):
+        raise RuntimeError("OCR model unavailable")
+
+    monkeypatch.setattr(pdfplumber, "open", lambda _path: Pdf())
+    monkeypatch.setattr(extractor, "_extract_image_text", fail_ocr)
+
+    assert extractor.extract_text_from_file("short-text.pdf") == "Methi Mathri Rs400/kg 3 kg"

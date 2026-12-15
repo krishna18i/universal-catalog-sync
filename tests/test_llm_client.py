@@ -47,6 +47,35 @@ def test_extraction_processes_chunks_and_combines_products(monkeypatch):
     assert all(call[1] == llm_client.DEFAULT_MODEL for call in seen_chunks)
 
 
+def test_chunk_failure_reports_partial_progress_without_returning_partial_success(monkeypatch):
+    import pytest
+    import llm_client
+
+    monkeypatch.setenv("GROQ_API_KEY", "test-key")
+    monkeypatch.setattr(
+        llm_client,
+        "split_text_into_chunks",
+        lambda _: ["first", "second", "third"],
+    )
+    calls = 0
+
+    def fail_on_second_chunk(_chunk, _model, _api_key):
+        nonlocal calls
+        calls += 1
+        if calls == 2:
+            raise RuntimeError("upstream unavailable")
+        return '{"products": [{"item_name": "Milk", "vendor_price": 50}]}'
+
+    monkeypatch.setattr(llm_client, "_extract_chunk", fail_on_second_chunk)
+
+    with pytest.raises(llm_client.CatalogExtractionError, match="chunk 2 of 3") as error:
+        llm_client.extract_catalog_from_text("sample")
+
+    assert error.value.completed_chunks == 1
+    assert error.value.total_chunks == 3
+    assert error.value.partial_products[0]["item_name"] == "Milk"
+
+
 def test_empty_model_responses_are_retried(monkeypatch):
     import llm_client
     from tenacity import wait_none
@@ -76,6 +105,38 @@ def test_empty_model_responses_are_retried(monkeypatch):
 
     assert extract_with_no_wait("sample text", llm_client.DEFAULT_MODEL, "test-key") == "[]"
     assert call_count == 3
+
+
+def test_upstream_server_errors_are_retried(monkeypatch):
+    import httpx
+    import llm_client
+    from groq import APIStatusError
+    from tenacity import wait_none
+
+    call_count = 0
+
+    class FakeCompletions:
+        def create(self, **_kwargs):
+            nonlocal call_count
+            call_count += 1
+            if call_count == 1:
+                response = httpx.Response(
+                    503,
+                    request=httpx.Request("POST", "https://api.groq.com"),
+                )
+                raise APIStatusError("upstream unavailable", response=response, body=None)
+            return SimpleNamespace(
+                choices=[SimpleNamespace(message=SimpleNamespace(content="[]"))]
+            )
+
+    fake_client = SimpleNamespace(
+        chat=SimpleNamespace(completions=FakeCompletions())
+    )
+    monkeypatch.setattr(llm_client, "_get_client", lambda _api_key: fake_client)
+    extract_without_wait = llm_client._extract_chunk.retry_with(wait=wait_none())
+
+    assert extract_without_wait("sample", llm_client.DEFAULT_MODEL, "test-key") == "[]"
+    assert call_count == 2
 
 
 def test_select_fallback_model_uses_a_model_available_to_the_api_key():

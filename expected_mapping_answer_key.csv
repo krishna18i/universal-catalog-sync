@@ -1,0 +1,71 @@
+pdf_item_no,vendor_item_text,expected_master_product,expected_sku,expected_status
+1,lays blue pckt 50g,Lay's India's Magic Masala 50g,SKU1031,Mapped
+2,lays green onion 50g,Lay's Cream & Onion 50g,SKU1024,Mapped
+3,lays yellow pckt 50g,Lay's Classic Salted 50g,SKU1057,Mapped
+4,kurkure masala munch 90g,Kurkure Masala Munch 90g,SKU1037,Mapped
+5,bingo mad angles 72g,,,New SKU (not in catalog)
+6,haldiram bhujia sev 200g,Haldiram's Bhujia Sev 200g,SKU1055,Mapped
+7,haldiram aloo bhujia 400g,Haldiram's Aloo Bhujia 400g,SKU1111,Mapped
+8,good day kaju 600g,Britannia Good Day Cashew Cookies 600g,SKU1113,Mapped
+9,good day butter 200g,Britannia Good Day Butter Cookies 200g,SKU1125,Mapped
+10,parle-g gold 250g,Parle-G Gold Biscuits 250g,SKU1090,Mapped
+11,aashirvaad atta 5kg,Aashirvaad Select Sharbati Atta 5kg,SKU1134,Mapped
+12,aashirvaad atta 10kg,Aashirvaad Select Sharbati Atta 10kg,SKU1073,Mapped
+13,fortune chakki atta 5kg,Fortune Chakki Fresh Atta 5kg,SKU1029,Mapped
+14,india gate basmati rice 1kg,India Gate Basmati Rice Classic 1kg,SKU1142,Mapped
+15,daawat basmati 5kg,Daawat Rozana Basmati Rice 5kg,SKU1098,Mapped
+16,sona masoori rice 5kg,Sona Masoori Raw Rice 5kg,SKU1137,Mapped
+17,toor dal 1kg,Toor Dal (Arhar) 1kg,SKU1122,Mapped
+18,moong dal 1kg,Moong Dal Washed 1kg,SKU1015,Mapped
+19,chana dal 1kg,Chana Dal 1kg,SKU1130,Mapped
+20,fortune soyabean oil 1L,Fortune Refined Soyabean Oil 1L,SKU1141,Mapped
+21,fortune sunlite oil 1L,Fortune Sunlite Refined Sunflower Oil 1L,SKU1036,Mapped
+22,saffola gold oil 1L,Saffola Gold Refined Oil 1L,SKU1050,Mapped
+23,dhara mustard oil 1L,Dhara Kachi Ghani Mustard Oil 1L,SKU1061,Mapped
+24,amul ghee 500ml,Amul Pure Ghee 500ml,SKU1133,Mapped
+25,patanjali cow ghee 1L,,,New SKU (not in catalog)
+26,tata salt 1kg,Tata Salt Vacuum Evaporated Iodised Salt 1kg,SKU1128,Mapped
+27,tata sampann turmeric 100g,Tata Sampann Turmeric Powder 100g,SKU1139,Mapped
+28,everest garam masala 100g,Everest Garam Masala 100g,SKU1006,Mapped
+29,amul milk fresh 1L,Amul Taaza Homogenised Toned Milk 1L,SKU1086,Mapped
+30,amul taaza 500ml,Amul Taaza Homogenised Toned Milk 500ml,SKU1007,Mapped
+31,amul gold milk 500ml,Amul Gold Full Cream Milk 500ml,SKU1121,Mapped
+32,mother dairy toned milk 1L,Mother Dairy Toned Milk 1L,SKU1043,Mapped
+33,amul butter 100g,Amul Butter Pasteurised 100g,SKU1039,Mapped
+34,amul butter 500g,Amul Butter Pasteurised 500g,SKU1076,Mapped
+35,amul cheese slices 200g,Amul Processed Cheese Slices 200g,SKU1017,Mapped
+36,amul processed cheese 400g,Amul Processed Cheese Block 400g,SKU1018,Mapped
+37,amul dahi 400g,Amul Masti Dahi 400g,SKU1004,Mapped
+38,maggi noodles 70g,Maggi 2-Minute Noodles Masala 70g,SKU1053,Mapped
+39,maggi 2-minute masala 280g,Maggi 2-Minute Noodles Masala 280g,SKU1067,Mapped
+40,yippee noodles 70g,Sunfeast Yippee Magic Masala Noodles 70g,SKU1108,Mapped
+41,top ramen curry 70g,,,New SKU (not in catalog)
+42,knorr tomato soup 53g,Knorr Classic Tomato Soup 53g,SKU1144,Mapped
+43,kissan tomato ketchup 500g,Kissan Fresh Tomato Ketchup 500g,SKU1102,Mapped
+44,kissan mixed fruit jam 500g,Kissan Mixed Fruit Jam 500g,SKU1082,Mapped
+45,maggi hot & sweet sauce 500g,,,New SKU (not in catalog)
+46,coca cola 750ml,Coca-Cola Soft Drink 750ml,SKU1038,Mapped
+47,pepsi 750ml,Pepsi Soft Drink 750ml,SKU1056,Mapped
+48,sprite 2.25L,Sprite Lemon-Lime Soft Drink 2.25L,SKU1069,Mapped
+49,thums up 600ml,Thums Up Soft Drink 600ml,SKU1048,Mapped
+50,maaza mango 600ml,Maaza Mango Drink 600ml,SKU1003,Mapped
+51,frooti 600ml,Frooti Mango Drink 600ml,SKU1078,Mapped
+52,real fruit juice orange 1L,,,New SKU (not in catalog)
+53,tropicana apple 1L,Tropicana Delight Apple Juice 1L,SKU1093,Mapped
+54,pyaj (onion) 1kg,Onion 1kg,SKU1062,Mapped
+55,aloo (potato) 1kg,Potato 1kg,SKU1011,Mapped
+56,tamatar tomato 1kg,Tomato Hybrid 1kg,SKU1114,Mapped
+57,nimbu lemon 250g,,,New SKU (not in catalog)
+58,hari mirch green chilli 100g,Green Chilli 100g,SKU1026,Mapped
+59,adrak ginger 250g,Ginger 250g,SKU1027,Mapped
+60,lehsun garlic 250g,Garlic 250g,SKU1107,Mapped
+61,palak spinach 250g,Spinach (Palak) 250g,SKU1135,Mapped
+62,gobhi cauliflower 1pc,,,New SKU (not in catalog)
+63,surf excel easy wash 1kg,Surf Excel Easy Wash Detergent Powder 1kg,SKU1010,Mapped
+64,ariel matic 1kg,Ariel Matic Front Load Detergent Powder 1kg,SKU1016,Mapped
+65,vim dishwash bar 300g,Vim Dishwash Bar 300g,SKU1068,Mapped
+66,vim liquid 500ml,Vim Dishwash Liquid Gel 500ml,SKU1079,Mapped
+67,harpic toilet cleaner 500ml,Harpic Power Plus Toilet Cleaner 500ml,SKU1081,Mapped
+68,lizol floor cleaner 975ml,Lizol Disinfectant Floor Cleaner Citrus 975ml,SKU1049,Mapped
+69,colgate max fresh gel 150g,Colgate Max Fresh Toothpaste Gel 150g,SKU1129,Mapped
+70,pepsodent germicheck 150g,Pepsodent Germicheck Toothpaste 150g,SKU1008,Mapped

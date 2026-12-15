@@ -1,6 +1,9 @@
+import logging
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
+
+logger = logging.getLogger(__name__)
 
 SUPPORTED_IMAGE_TYPES = {".bmp", ".jpeg", ".jpg", ".png", ".tif", ".tiff", ".webp"}
 MIN_NATIVE_TEXT_LENGTH = 80
@@ -131,14 +134,26 @@ def extract_text_from_file(file_path: str) -> str:
 
     page_texts: list[str] = []
     with pdfplumber.open(file_path) as pdf:
-        for page in pdf.pages:
+        for page_number, page in enumerate(pdf.pages, start=1):
             native_text = page.extract_text() or ""
             if len(native_text.strip()) >= MIN_NATIVE_TEXT_LENGTH:
                 page_texts.append(native_text.strip())
                 continue
 
-            page_image = page.to_image(resolution=300).original
-            ocr_text = _extract_image_text(page_image)
+            try:
+                page_image = page.to_image(resolution=300).original
+                ocr_text = _extract_image_text(page_image)
+            except (RuntimeError, ValueError):
+                if not native_text.strip():
+                    raise
+                logger.warning(
+                    "OCR failed for PDF page %s; using its available native text",
+                    page_number,
+                    exc_info=True,
+                )
+                page_texts.append(native_text.strip())
+                continue
+
             page_texts.append(ocr_text if len(ocr_text) > len(native_text.strip()) else native_text.strip())
 
     extracted_text = "\n\n".join(text for text in page_texts if text)
