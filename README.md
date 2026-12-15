@@ -82,42 +82,28 @@ Streamlit dashboard can be run with `requirements-local.txt`.
 
 ### Deploy frontend and API on Vercel
 
-To avoid depending on the Vercel Services beta, deploy the app as **two
-standard Vercel projects** from this same Git repository. Both the React
-frontend and Flask API run on Vercel.
+Deploy the React frontend and Flask API together as **one Vercel project**:
 
-#### 1. Deploy the Flask API
+1. Import this repository into Vercel and set **Root Directory** to the
+   repository root (`.`), not `frontend`.
+2. Leave Framework Preset, Build Command, and Install Command on automatic
+   detection. The root `pyproject.toml` selects Flask entrypoint `api:app`,
+   declares the API dependencies, and runs `build_frontend.py`.
+3. The build script installs the frontend lockfile and builds React/Vite into
+   root `public/`. Vercel serves `/` and frontend assets statically; Flask
+   handles API routes such as `/health` and `/extract-catalog-text`.
+4. Add `GROQ_API_KEY` to Vercel Environment Variables for Production (and
+   Preview if you test preview deployments). Leave `VITE_API_URL` unset so the
+   frontend calls the API on the same origin.
+5. Deploy. Verify `/` loads the frontend and `/health` returns
+   `{"status":"ok"}`. Assign your public domain to this project.
 
-- Create a Vercel project connected to this repository.
-- Set **Root Directory** to the repository root (`.`).
-- Leave Framework Preset, Build Command, and Install Command on automatic
-  detection. Do not set the root to `frontend`.
-- The root `pyproject.toml` declares Python `>=3.12,<3.14`, all API runtime
-  dependencies, and the Flask entrypoint `api:app`. `requirements.txt`
-  contains the same runtime dependencies for local setup.
-- Add `GROQ_API_KEY` and `FRONTEND_ORIGINS` to the project's Environment
-  Variables. `FRONTEND_ORIGINS` must be the exact frontend origin, without a
-  trailing slash. Redeploy after setting these values.
-- Verify `https://<api-project>.vercel.app/health` returns
-  `{"status":"ok"}`.
-
-#### 2. Deploy the React frontend
-
-- Create another Vercel project from the same repository.
-- Set **Root Directory** to `frontend`.
-- Let Vercel detect Vite; build command is `npm run build` and output folder
-  is `dist`.
-- Set `VITE_API_URL` to the API project's origin, without a trailing slash,
-  for example `https://<api-project>.vercel.app`.
-- Deploy and open this project's URL. Assign your public custom domain to this
-  frontend project; the API keeps its own Vercel URL or API subdomain.
-
-Both Vercel projects redeploy from Git pushes. The frontend extracts PDF/image
-text in the browser and sends only extracted text and the optional CSV to the
-API. It accepts documents up to 25 MB and 30 PDF pages; the API request body is
-capped at 4 MB to stay below Vercel's 4.5 MB limit. `GROQ_API_KEY` is required
-for extraction and may incur provider usage. The legacy Streamlit dashboard is
-for local use and is not part of the deployed React application.
+The frontend extracts PDF/image text in the browser and sends only extracted
+text and the optional CSV to Flask. It accepts documents up to 25 MB and 30
+PDF pages; the API request body is capped at 4 MB to stay below Vercel's 4.5 MB
+limit. `GROQ_API_KEY` is required for extraction and may incur provider usage.
+The legacy Streamlit dashboard is for local use and is not part of the deployed
+React application.
 
 The API's in-memory rate limit is not shared reliably across serverless
 instances; add persistent rate limiting and authentication/CAPTCHA before
